@@ -42,3 +42,7 @@ Open `http://localhost:5173`.
 - `GET /api/orders`, `GET /api/orders/:id`
 - `POST /api/returns`, `GET /api/returns`, `GET /api/returns/:id`
 - `GET /api/admin/returns?status=`, `PATCH /api/admin/returns/:id/status`, `GET /api/admin/stats`
+
+## Documentation
+
+See [LoopBack Project Documentation](docs/LoopBack_Project_Documentation.pdf) for the architecture, workflows, API reference, local setup, tests, and Render deployment checklist.
