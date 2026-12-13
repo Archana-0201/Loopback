@@ -8,13 +8,24 @@ export default function ReturnsPage() {
   const [returns, setReturns] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function loadReturns() {
+    setRefreshing(true);
+    setError('');
+    try {
+      const res = await axiosClient.get('/returns');
+      setReturns(res.data);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to load returns');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }
 
   useEffect(() => {
-    axiosClient
-      .get('/returns')
-      .then((res) => setReturns(res.data))
-      .catch((err) => setError(err.response?.data?.message || 'Failed to load returns'))
-      .finally(() => setLoading(false));
+    loadReturns();
   }, []);
 
   if (loading) return <div className="container">Loading return requests...</div>;
@@ -26,6 +37,21 @@ export default function ReturnsPage() {
         Track the status of your return, exchange, and replacement requests.
       </p>
       <FormError message={error} />
+      <button
+        type="button"
+        onClick={loadReturns}
+        disabled={refreshing}
+        style={{
+          marginBottom: '1rem',
+          padding: '0.45rem 0.9rem',
+          borderRadius: '6px',
+          border: '1px solid #cbd5e1',
+          background: '#fff',
+          cursor: refreshing ? 'wait' : 'pointer',
+        }}
+      >
+        {refreshing ? 'Refreshing...' : 'Refresh'}
+      </button>
       {returns.length === 0 ? (
         <p>
           You have no return requests yet. <Link to="/orders">View your orders</Link> to submit one.

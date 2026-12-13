@@ -1,9 +1,12 @@
 const Order = require('../models/Order');
 const ReturnRequest = require('../models/ReturnRequest');
 const { getReturnEligibility } = require('../utils/eligibility');
-
-const RESOLUTIONS = ['Refund', 'Exchange', 'Replacement'];
-const REASONS = ['Damaged', 'Defective', 'Wrong item', 'Size or fit', 'Not as described', 'Other'];
+const { isOwner } = require('../utils/authorization');
+const {
+  RESOLUTIONS,
+  REASONS,
+  validateDescription,
+} = require('../utils/returnValidation');
 
 async function createReturn(req, res, next) {
   try {
@@ -33,7 +36,7 @@ async function createReturn(req, res, next) {
     }
 
     const trimmedDescription = description.trim();
-    if (trimmedDescription.length < 10 || trimmedDescription.length > 500) {
+    if (!validateDescription(trimmedDescription)) {
       const error = new Error('Description must be between 10 and 500 characters');
       error.statusCode = 400;
       return next(error);
@@ -50,7 +53,7 @@ async function createReturn(req, res, next) {
       error.statusCode = 404;
       return next(error);
     }
-    if (order.user.toString() !== req.user._id.toString()) {
+    if (!isOwner(order.user, req.user._id)) {
       const error = new Error('Access denied');
       error.statusCode = 403;
       return next(error);

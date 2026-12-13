@@ -14,16 +14,26 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  async function loadDashboard() {
     setLoading(true);
+    setError('');
     const query = statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : '';
-    Promise.all([axiosClient.get('/admin/stats'), axiosClient.get(`/admin/returns${query}`)])
-      .then(([statsRes, returnsRes]) => {
-        setStats(statsRes.data);
-        setReturns(returnsRes.data);
-      })
-      .catch((err) => setError(err.response?.data?.message || 'Failed to load dashboard'))
-      .finally(() => setLoading(false));
+    try {
+      const [statsRes, returnsRes] = await Promise.all([
+        axiosClient.get('/admin/stats'),
+        axiosClient.get(`/admin/returns${query}`),
+      ]);
+      setStats(statsRes.data);
+      setReturns(returnsRes.data);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to load dashboard');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadDashboard();
   }, [statusFilter]);
 
   return (
@@ -53,6 +63,20 @@ export default function AdminDashboardPage() {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
         <h2>Return Requests</h2>
+        <button
+          type="button"
+          onClick={loadDashboard}
+          disabled={loading}
+          style={{
+            padding: '0.45rem 0.75rem',
+            borderRadius: '6px',
+            border: '1px solid #cbd5e1',
+            background: '#fff',
+            cursor: loading ? 'wait' : 'pointer',
+          }}
+        >
+          {loading ? 'Refreshing...' : 'Refresh'}
+        </button>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}

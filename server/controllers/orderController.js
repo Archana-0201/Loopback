@@ -1,5 +1,6 @@
 const Order = require('../models/Order');
 const { getReturnEligibility } = require('../utils/eligibility');
+const { isOwner } = require('../utils/authorization');
 
 function addEligibility(orderDocument) {
   const order = orderDocument.toObject();
@@ -27,7 +28,7 @@ async function getOrderById(req, res, next) {
       error.statusCode = 404;
       return next(error);
     }
-    if (order.user.toString() !== req.user._id.toString()) {
+    if (!isOwner(order.user, req.user._id)) {
       const error = new Error('Access denied');
       error.statusCode = 403;
       return next(error);

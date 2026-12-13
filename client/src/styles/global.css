@@ -81,3 +81,20 @@ h3 {
   font-weight: 600;
   color: #0f172a;
 }
+
+@media (max-width: 640px) {
+  .container {
+    padding: 1.25rem 0.75rem;
+  }
+
+  h1 {
+    font-size: 1.45rem;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    max-width: 100%;
+  }
+}

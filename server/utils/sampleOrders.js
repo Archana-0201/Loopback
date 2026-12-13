@@ -10,12 +10,14 @@ function dateDaysAgo(days) {
 
 async function createSampleOrdersForUser(userId) {
   const products = await Product.find().limit(6);
-  if (products.length === 0) return [];
+  if (products.length === 0) {
+    throw new Error('Products must be seeded before customer registration');
+  }
 
   const first = products[0];
   const second = products[1] || first;
   const third = products[2] || first;
-  const suffix = String(userId).slice(-4).toUpperCase();
+  const suffix = String(userId).slice(-8).toUpperCase();
 
   const orders = [
     {

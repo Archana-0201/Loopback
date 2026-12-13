@@ -14,11 +14,28 @@ const adminRoutes = require('./routes/adminRoutes');
 const app = express();
 const port = Number(process.env.PORT) || 5000;
 
+if (!process.env.MONGO_URI) {
+  console.error('MONGO_URI is required');
+  process.exit(1);
+}
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is required');
+  process.exit(1);
+}
+
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:5173',
   credentials: true,
 }));
 app.use(express.json());
+
+app.get('/', (req, res) => {
+  res.json({
+    name: 'LoopBack API',
+    status: 'running',
+    health: '/api/health',
+  });
+});
 
 app.get('/api/health', (req, res) => {
   res.json({

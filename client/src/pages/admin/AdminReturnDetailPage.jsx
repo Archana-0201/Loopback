@@ -38,6 +38,9 @@ export default function AdminReturnDetailPage() {
       return;
     }
 
+    const confirmed = window.confirm(`Change this return request to ${nextStatus}?`);
+    if (!confirmed) return;
+
     setUpdating(true);
     try {
       const res = await axiosClient.patch(`/admin/returns/${id}/status`, {

@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Order = require('../models/Order');
 const { createSampleOrdersForUser } = require('../utils/sampleOrders');
 
 function signToken(user) {
@@ -49,7 +50,13 @@ async function register(req, res, next) {
       role: 'customer',
     });
 
-    await createSampleOrdersForUser(user._id);
+    try {
+      await createSampleOrdersForUser(user._id);
+    } catch (orderError) {
+      await Order.deleteMany({ user: user._id });
+      await User.deleteOne({ _id: user._id });
+      throw orderError;
+    }
 
     res.status(201).json({
       token: signToken(user),

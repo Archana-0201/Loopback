@@ -1,5 +1,7 @@
+const { isAdmin } = require('../utils/authorization');
+
 function admin(req, res, next) {
-  if (!req.user || req.user.role !== 'admin') {
+  if (!isAdmin(req.user)) {
     const error = new Error('Admin access required');
     error.statusCode = 403;
     return next(error);

@@ -63,6 +63,8 @@ export default function OrderDetailPage() {
         description: trimmed,
         exchangeFor: resolution === 'Exchange' ? exchangeFor.trim() : '',
       });
+      const refreshedOrder = await axiosClient.get(`/orders/${id}`);
+      setOrder(refreshedOrder.data);
       setActiveItemId(null);
       setSuccessMsg('Return request submitted successfully.');
     } catch (err) {
